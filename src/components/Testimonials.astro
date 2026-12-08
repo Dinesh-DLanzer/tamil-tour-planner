@@ -1,0 +1,22 @@
+---
+// Copied from the client's own tamiltourplanner.in; confirm they are real customers. No review markup on purpose.
+const reviews = [
+  ['Seamless Pan-India Tour Experience', 'Booking our Golden Triangle and Kerala trips through Tamil Tour Planner was extremely seamless. Having a multilingual driver made our family feel totally at ease throughout!', 'Rajesh K., Chennai'],
+  ['Best Tour Operators in India', 'The Innova Crysta provided for our Shimla Manali tour package was clean, and the itinerary management by the team was simply top-notch.', 'Priya S., Coimbatore'],
+  ['Comfortable Family Holiday Booking', 'Transparent pricing and extremely courteous drivers. Highly recommend their south india tour packages and north india circuits for family vacations.', 'Karthik M., Bangalore'],
+];
+---
+<section class="reviews section grain" aria-labelledby="reviews-title">
+  <div class="shell">
+    <div class="section-head"><h2 id="reviews-title">What travellers say</h2></div>
+    <ul>
+      {reviews.map(([title, quote, who]) => (
+        <li>
+          <h3>{title}</h3>
+          <blockquote><p>“{quote}”</p></blockquote>
+          <p class="who">{who}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -155,10 +155,14 @@ assert.equal(await faq.getAttribute('aria-expanded'), 'true');
 assert.ok(await page.locator('#faq-0').isVisible());
 await page.keyboard.press('Space');
 assert.ok(await page.locator('#faq-0').isHidden());
-const faqTop = () => page.locator('#faq-title').evaluate((h) => h.getBoundingClientRect().top - h.parentElement.getBoundingClientRect().top);
+// Measured with the section at the top of the screen, before the sticky heading starts to travel.
+const faqTop = () => page.locator('#faq-title').evaluate((h) => (h.closest('section').scrollIntoView(), h.getBoundingClientRect().top - h.parentElement.getBoundingClientRect().top));
 const closedTop = await faqTop();
 for (const b of await page.locator('.faq button').all()) if ((await b.getAttribute('aria-expanded')) === 'false') await b.click();
 assert.equal(await faqTop(), closedTop, 'FAQ title moved when answers opened');
+await page.evaluate(() => scrollBy(0, 400));
+const stuck = await page.locator('#faq-title').evaluate((h) => h.getBoundingClientRect().top - document.querySelector('.masthead').getBoundingClientRect().bottom);
+assert.ok(stuck >= 0 && stuck < 60, `FAQ title not stuck under the header: ${stuck}`);
 ok('FAQ keyboard toggle');
 
 const wa = await page.locator('.enquiry .btn').getAttribute('href');

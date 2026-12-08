@@ -1,13 +1,14 @@
 ---
 import { Image } from 'astro:assets';
 import lockup from '../../ttp-homepage-hd/brand/Tamil-Tour-Planner-Lockup.png';
-import { phone, tel, email, whatsapp, socials } from '../data/site';
+import { phone, tel, email, whatsapp, socials, languages } from '../data/site';
 ---
 <footer data-surface="dark">
   <div class="shell foot">
     <div class="foot-brand">
       <a href="/"><Image src={lockup} alt="Tamil Tour Planner" widths={[320, 640]} sizes="320px" /></a>
       <p class="small">Offices: New Delhi and Chennai, India</p>
+      <p class="small blurb">Private tours in India and Sri Lanka, planned around your dates and group. Ask for a {languages} speaking driver, subject to availability.</p>
     </div>
     <nav aria-label="Explore">
       <h2>Explore</h2>

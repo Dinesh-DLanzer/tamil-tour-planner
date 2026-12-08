@@ -4,6 +4,10 @@ const items = [
   ['Can I customize a Kerala tour package?', 'Yes. Tell the team your dates, people count and the places you want. The plan and inclusions are confirmed in your quote.'],
   ['Do you provide pick-up from Chennai?', 'Chennai is the departure city for several tours, but the on-tour pickup is often at the destination, for example Delhi or Chandigarh. Check the pickup shown on the tour page and confirm it in your quote.'],
   ['Can I request a Tamil speaking driver?', `Yes. You can ask for a ${languages} speaking driver. It is subject to availability and confirmed before booking.`],
+  ['Why book with Tamil Tour Planner?', 'You get a private trip in India or Sri Lanka planned around your dates and group, with a private vehicle and a choice of driver language, subject to availability.'],
+  ['Which tour packages can I choose from?', 'Popular choices include the Delhi, Agra and Jaipur Golden Triangle, Shimla and Manali, Kerala backwaters, Ooty and Kashmir.'],
+  ['How is the price of a tour or cab shown?', 'Your quote sets out what is included, such as hotel stays, vehicle, tolls and driver allowance. Check it before you book.'],
+  ['What vehicles are available for family trips?', 'Dzire sedan, Ertiga and Innova Crysta, Tempo Traveller and Urbania, chosen to suit your group size. Availability is confirmed in your quote.'],
 ];
 const { schema = false } = Astro.props;
 const data = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) };

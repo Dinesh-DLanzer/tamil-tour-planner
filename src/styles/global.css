@@ -481,3 +481,11 @@ select, .enquiry-form select { appearance:none; padding-right:40px; text-overflo
 .legal a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; margin-left:16px; color:inherit; }
 .legal { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; column-gap:24px; }
 .legal .credit a { margin-left:4px; }
+.foot-brand .blurb { max-width:40ch; }
+.reviews ul { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:24px; list-style:none; margin:24px 0 0; padding:0; }
+.reviews li { display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:24px; }
+.reviews blockquote { margin:0; flex:1; }
+.reviews .who { margin:16px 0 0; font:700 18px/22px var(--display); color:var(--link); }
+@media (max-width:899px) { .reviews ul { grid-template-columns:minmax(0,1fr); } }
+/* Two-column layout only: the heading follows the answers down, clear of the sticky header. */
+@media (min-width:800px) { .faq h2 { position:sticky; top:calc(var(--header) + 24px); } }
