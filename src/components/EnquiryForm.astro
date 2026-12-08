@@ -1,0 +1,128 @@
+---
+import { cities } from '../data/site';
+import { destinations, southIndia } from '../data/destinations';
+const { tour, destination, days } = Astro.props;
+---
+<!-- Hidden until the script runs: without it a submit would put personal details in the URL. -->
+<form class="enquiry-form" data-tour={tour} data-destination={destination} data-days={days} novalidate hidden>
+  <div class="error-summary" tabindex="-1" role="alert" hidden><p>Please fix these:</p><ul></ul></div>
+  <h3>Your details</h3>
+  <label>Name (required)<input name="name" required maxlength="100" autocomplete="name" data-error="Enter your name." /></label>
+  <div class="pair">
+    <label>Phone<input type="tel" name="phone" maxlength="20" autocomplete="tel" pattern="\+?[0-9 \(\)\-]{8,20}" data-error="Enter a phone number with country code, for example +91 98765 43210." /></label>
+    <label>Email<input type="email" name="email" maxlength="120" autocomplete="email" data-error="Enter a valid email address." /></label>
+  </div>
+  <p class="small">Give a phone number, an email address, or both.</p>
+  <h3>Your trip</h3>
+  <label>Destination<select name="destination"><option value="">Not sure yet</option>{[...destinations, southIndia].map((d) => <option value={d.id}>{d.name}</option>)}</select></label>
+  <div class="pair">
+    <label>Travel from<input type="date" name="from" /></label>
+    <label>Travel to<input type="date" name="to" /></label>
+  </div>
+  <label class="choice"><input type="checkbox" name="flexible" /> My dates are flexible</label>
+  <div class="pair">
+    <label>People Count<input type="number" name="group" min="1" max="200" step="1" inputmode="numeric" data-error="Enter a whole number from 1 to 200." /></label>
+    <label>Departure city<select name="pickup"><option value="">Select a city</option>{cities.map((c) => <option>{c}</option>)}</select></label>
+  </div>
+  <label>Driver language preference<input name="language" maxlength="80" placeholder="No preference" /></label>
+  <label>Trip details (required)<textarea name="brief" required minlength="10" maxlength="1000" rows="4" placeholder="Places you want to visit and anything else we should know" data-error="Tell us about your trip in at least 10 characters."></textarea></label>
+  <div class="actions">
+    <button class="btn submit">Submit enquiry</button>
+    <button class="btn secondary" value="whatsapp">Send on WhatsApp only</button>
+    <button class="btn secondary" value="email">Send by email only</button>
+  </div>
+  <p class="small">Submit opens both WhatsApp and your email app with your message ready, or choose one. Press send there to finish.</p>
+  <p class="sent" role="status"></p>
+</form>
+
+<script>
+  import { validate } from '../lib/forms';
+  import { waLink, email } from '../data/site';
+
+  const form = document.querySelector<HTMLFormElement>('.enquiry-form')!;
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const summary = form.querySelector<HTMLElement>('.error-summary')!;
+  const status = form.querySelector<HTMLElement>('.sent')!;
+  let attempted = false;
+  form.hidden = false;
+  const check = () => {
+    // Either contact will do, so the error sits on phone only when both are empty.
+    field('phone').setCustomValidity(field('phone').value.trim() || field('email').value.trim() ? '' : 'Enter a phone number or an email address.');
+    return validate(form, false);
+  };
+
+  const lockDates = () => { for (const n of ['from', 'to']) field(n).disabled = field('flexible').checked; };
+  // Unsent draft, kept on this device only and shared by the contact page and tour pop-ups.
+  const draft = 'ttp-enquiry';
+  const controls = () => [...form.querySelectorAll<HTMLInputElement>('[name]')];
+  const save = () => {
+    try { localStorage.setItem(draft, JSON.stringify(Object.fromEntries(controls().map((el) => [el.name, el.type === 'checkbox' ? el.checked : el.value])))); } catch {}
+  };
+  // A tour with a known length fills in the end date; the visitor can still change it.
+  const setEnd = () => {
+    const [from, to, days] = [field('from'), field('to'), Number(form.dataset.days)];
+    if (days && from.value) to.valueAsNumber = from.valueAsNumber + (days - 1) * 864e5;
+  };
+  const restore = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(draft) ?? '{}');
+      for (const el of controls()) {
+        if (!(el.name in saved)) continue;
+        if (el.type === 'checkbox') el.checked = saved[el.name] === true;
+        else el.value = String(saved[el.name]);
+      }
+    } catch {}
+    // The tour being viewed wins over an older draft.
+    if (form.dataset.destination) field('destination').value = form.dataset.destination;
+    setEnd();
+    lockDates();
+  };
+  // pageshow also covers Back, and runs after the browser's own form restore.
+  addEventListener('pageshow', restore);
+  // Another tab edited the same draft.
+  addEventListener('storage', (e) => { if (e.key === draft) restore(); });
+  form.addEventListener('input', save);
+  form.addEventListener('change', (e) => {
+    if (e.target === field('from')) setEnd();
+    lockDates();
+    save();
+    if (attempted) check();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    attempted = true;
+    status.textContent = '';
+    const invalid = check();
+    summary.hidden = !invalid.length;
+    if (invalid.length) {
+      summary.querySelector('ul')!.replaceChildren(...invalid.map((el) => {
+        const li = document.createElement('li');
+        li.append(Object.assign(document.createElement('a'), { href: `#${el.id}`, textContent: form.querySelector(`#${el.id}-error`)!.textContent }));
+        return li;
+      }));
+      summary.focus();
+      return;
+    }
+    const tour = form.dataset.tour || document.querySelector('#tour-context strong')?.textContent;
+    const value = (n: string) => (field(n).disabled ? '' : field(n).value.trim());
+    const dates = field('flexible').checked ? 'Flexible' : [value('from'), value('to')].filter(Boolean).join(' to ');
+    const message = [
+      tour ? `Hi, I would like to enquire about: ${tour}.` : 'Hi, I would like to plan a private tour.',
+      ...[['Name', value('name')], ['Phone', value('phone')], ['Email', value('email')], ['Destination', value('destination') && (form.elements.namedItem('destination') as HTMLSelectElement).selectedOptions[0].text], ['Trip details', value('brief')], ['Travel dates', dates],
+        ['People Count', value('group')], ['Departure city', value('pickup')], ['Driver language', value('language')]]
+        .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
+    ].join('\n');
+    const mail = `mailto:${email}?subject=${encodeURIComponent(tour ? `Enquiry: ${tour}` : 'Tour enquiry')}&body=${encodeURIComponent(message)}`;
+    const wa = waLink(message);
+    const link = (href: string, textContent: string) => Object.assign(document.createElement('a'), { href, textContent, target: '_blank', rel: 'noopener' });
+    try { localStorage.removeItem(draft); } catch {}
+    // No value means the main Submit button: both channels.
+    const only = (e.submitter as HTMLButtonElement | null)?.value;
+    status.replaceChildren('Press send to finish. If nothing opened: ',
+      ...(only === 'email' ? [] : [link(wa, 'open WhatsApp')]), ...(only ? [] : [' or ']), ...(only === 'whatsapp' ? [] : [link(mail, 'open email')]), '.');
+    // shortcut: no backend, so the visitor presses send in each app; post to a form service when the client has one.
+    if (only !== 'email') window.open(wa, '_blank', 'noopener');
+    if (only !== 'whatsapp') location.href = mail;
+  });
+</script>

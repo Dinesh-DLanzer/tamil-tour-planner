@@ -1,0 +1,18 @@
+---
+import Layout from '../../components/Layout.astro';
+import ChennaiBand from '../../components/ChennaiBand.astro';
+import TourRow from '../../components/TourRow.astro';
+import Faq from '../../components/Faq.astro';
+import Enquiry from '../../components/Enquiry.astro';
+import { tours } from '../../data/packages';
+---
+<Layout title="Tours from Chennai | Tamil Tour Planner" description="Private tours for travellers leaving from Chennai to North India, Kashmir, Manali and Sri Lanka, with the on-tour pickup shown for each.">
+  <div class="shell page">
+    <h1>Tours from Chennai</h1>
+    <p>These tours are planned for travellers leaving from Chennai. Flights or trains to the start point are arranged separately unless your quote says otherwise, and each tour lists its own pickup.</p>
+  </div>
+  <ChennaiBand heading={false} />
+  <div class="shell page"><ul class="tour-list">{tours.filter((t) => t.origin === 'Chennai').map((t, i) => <TourRow tour={t} level="h2" showPickup eager={i === 0} />)}</ul></div>
+  <Faq />
+  <Enquiry tour="Tours from Chennai" />
+</Layout>

@@ -1,0 +1,37 @@
+---
+import Layout from './Layout.astro';
+import TourDetail from './TourDetail.astro';
+import Enquiry from './Enquiry.astro';
+import EnquiryForm from './EnquiryForm.astro';
+import { tourUrl, type Tour } from '../data/packages';
+import { photoFor } from '../lib/photos';
+const { tour } = Astro.props as { tour: Tour };
+const days = tour.days ?? tour.advertised;
+const full = `${tour.title} | Tamil Tour Planner`;
+// Search snippets want 120-160 characters; short summaries get the next true sentence that fits.
+const description = [`Route: ${tour.route.join(', ')}.`, 'Private tour from Tamil Tour Planner.', 'Ask for a quote.']
+  .reduce((d, more) => (d.length < 120 && d.length + more.length < 160 ? `${d} ${more}` : d), tour.summary);
+const schema = {
+  '@context': 'https://schema.org', '@type': 'TouristTrip', name: tour.title, description: tour.summary,
+  url: new URL(tourUrl(tour), Astro.site).href,
+  itinerary: { '@type': 'ItemList', itemListElement: tour.route.map((name, i) => ({ '@type': 'ListItem', position: i + 1, name })) },
+  provider: { '@id': new URL('/#agency', Astro.site).href },
+};
+---
+<Layout title={full.length > 60 ? tour.title : full} description={description} current="Tour Packages" canonical={tourUrl(tour)} image={photoFor(tour).src} tour={tour.title}>
+  <TourDetail tour={tour} />
+  <Enquiry tour={tour.title} />
+  <dialog class="search enquiry-dialog" aria-labelledby="enquiry-dialog-title">
+    <div class="search-head">
+      <h2 id="enquiry-dialog-title">Enquire: {tour.title}</h2>
+      <button type="button" class="btn secondary" data-close>Close</button>
+    </div>
+    <EnquiryForm tour={tour.title} destination={tour.regions[0]} days={days} />
+  </dialog>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+</Layout>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.enquiry-dialog')!;
+  document.querySelector('#enquire')!.addEventListener('click', (e) => { e.preventDefault(); dialog.showModal(); });
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+</script>

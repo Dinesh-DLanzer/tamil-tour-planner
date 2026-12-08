@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../components/Layout.astro';
+import Faq from '../../components/Faq.astro';
+import Enquiry from '../../components/Enquiry.astro';
+import vehicle from '../../../ttp-homepage-hd/photos/private-tour-vehicle.png';
+import car from '../../../ttp-homepage-hd/icons/private-vehicles.svg?url';
+import sight from '../../../ttp-homepage-hd/icons/custom-sightseeing.svg?url';
+import lang from '../../../ttp-homepage-hd/icons/driver-languages.svg?url';
+import { phone, tel, whatsapp } from '../../data/site';
+
+const fleet = ['Dzire', 'Ertiga', 'Innova Crysta', 'Tempo Traveller', 'Urbania'];
+const perks = [
+  { icon: car, title: 'Private vehicle', text: 'The vehicle is for your group only. Class and capacity are confirmed in your quote.' },
+  { icon: sight, title: 'Your stops', text: 'Add or skip places, and discuss stops and timing with the team.' },
+  { icon: lang, title: 'Driver language', text: 'Ask for a Tamil or English speaking driver. Subject to availability.' },
+];
+---
+<Layout title="Private cabs and drivers | Tamil Tour Planner" description="Private cabs with drivers for tours in India and Sri Lanka: Dzire, Ertiga, Innova Crysta, Tempo Traveller and Urbania. Ask on WhatsApp.">
+  <div class="shell page">
+    <div class="cab-hero" data-surface="dark">
+      <div>
+        <h1>Private cabs and drivers</h1>
+        <p>Tour with a private vehicle and driver. A guide is arranged separately.</p>
+        <p class="actions">
+          <a class="btn secondary" href={whatsapp('Private cab with driver')}>Ask for a cab on WhatsApp</a>
+          <a class="text-link" href={tel}>Call {phone}</a>
+        </p>
+      </div>
+      <Image src={vehicle} alt="Illustration of a white private tour vehicle on a hill road" widths={[480, 768, 1200]} sizes="(min-width: 800px) 55vw, 100vw" loading="eager" fetchpriority="high" />
+    </div>
+
+    <section class="fleet" aria-labelledby="fleet-title">
+      <div class="section-head"><h2 id="fleet-title">Choose your vehicle</h2></div>
+      <p>Availability is confirmed in your quote.</p>
+      <ul>
+        {fleet.map((name) => (
+          <li>
+            <span class="mask service-icon" style={`--icon:url("${car}")`} aria-hidden="true"></span>
+            <h3>{name}</h3>
+            <a class="text-link" href={whatsapp(`${name} with driver`)} aria-label={`Ask about the ${name}`}>Ask about it <span aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <ul class="perks">
+      {perks.map((p) => (
+        <li>
+          <span class="mask service-icon" style={`--icon:url("${p.icon}")`} aria-hidden="true"></span>
+          <h2>{p.title}</h2>
+          <p>{p.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <Faq />
+  <Enquiry tour="Private cab with driver" />
+</Layout>

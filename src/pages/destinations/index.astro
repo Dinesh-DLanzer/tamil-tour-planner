@@ -1,0 +1,15 @@
+---
+// The index lives on the home page. The script keeps ?destination=, which a plain static redirect drops.
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting to Tamil Tour Planner</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="/" />
+    <script is:inline>location.replace('/' + location.search);</script>
+    <noscript><meta http-equiv="refresh" content="0;url=/" /></noscript>
+  </head>
+  <body><a href="/">Go to the home page</a></body>
+</html>

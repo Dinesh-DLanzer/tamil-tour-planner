@@ -1,0 +1,34 @@
+---
+import { tourUrl } from '../data/packages';
+import gt from '../../ttp-homepage-hd/icons/chennai-golden-triangle.svg?url';
+import manali from '../../ttp-homepage-hd/icons/chennai-manali.svg?url';
+import sl from '../../ttp-homepage-hd/icons/chennai-sri-lanka.svg?url';
+const links = [
+  // No verified Chennai Golden Triangle offer (404): the North India landing is the interim target.
+  { href: tourUrl({ slug: 'north-india-tour-package-from-chennai.html' }), icon: gt, a: 'North India', b: 'Tours', pickup: 'Pickup: Delhi or Chandigarh' },
+  { href: tourUrl({ slug: 'manali-tour-package-from-chennai.html' }), icon: manali, a: 'Manali', b: 'Tour', pickup: 'Pickup: Delhi or Chandigarh' },
+  { href: tourUrl({ slug: 'sri-lanka-tour-package-from-chennai' }), icon: sl, a: 'Sri Lanka', b: 'Tour', pickup: 'Pickup: airport in Sri Lanka' },
+];
+// /tours-from-chennai/ already has this heading as its title.
+const { heading = true } = Astro.props;
+---
+<section class="chennai band" data-surface="dark" aria-labelledby={heading ? 'chennai-title' : undefined} aria-label={heading ? undefined : 'Popular tours from Chennai'}>
+  <div class="shell">
+    {heading && <>
+      <div class="section-head">
+        <h2 id="chennai-title"><a href="/tours-from-chennai/">Tours from Chennai</a></h2>
+      </div>
+      <p>Chennai is your departure city. Tour pickup is at the destination.</p>
+    </>}
+    <ul>
+      {links.map((l) => (
+        <li>
+          <a href={l.href}>
+            <span class="mask route-icon" style={`--icon:url("${l.icon}")`} aria-hidden="true"></span>
+            <span><span class="route-name">{l.a}<br />{l.b} <span class="arrow" aria-hidden="true">→</span></span><span class="small">{l.pickup}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

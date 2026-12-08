@@ -1,0 +1,11 @@
+node_modules
+dist
+.astro
+.playwright-cli
+.DS_Store
+# Local-only: client documents, mockups and captures are not needed to build the site.
+/PROJECT_NOTES.md
+/BUILD_PLAN.md
+/Tamil*
+/Kerala*
+/docs/

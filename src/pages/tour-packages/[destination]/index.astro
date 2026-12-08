@@ -1,0 +1,6 @@
+---
+import Catalogue from '../../../components/Catalogue.astro';
+import { destinations, southIndia } from '../../../data/destinations';
+export const getStaticPaths = () => [...destinations, southIndia].map((d) => ({ params: { destination: d.id } }));
+---
+<Catalogue destination={Astro.params.destination} />

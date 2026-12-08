@@ -1,0 +1,57 @@
+---
+import Layout from '../../components/Layout.astro';
+import { Image } from 'astro:assets';
+import vehicle from '../../../ttp-homepage-hd/photos/private-tour-vehicle.png';
+import { phone, tel, email, whatsapp } from '../../data/site';
+import { tours } from '../../data/packages';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+---
+<Layout title="Contact and custom tours | Tamil Tour Planner" description="Send a tour enquiry to Tamil Tour Planner by WhatsApp, phone or email. Share your dates, group and places to get a day plan and quote." current="Contact & Custom Tours">
+  <div class="shell page">
+    <h1>Send an enquiry</h1>
+    <p>Tell us what you have in mind and the team will prepare a quote. Include the places you want to see, your travel dates, the number of people and your departure city. You can also ask for a Tamil or English speaking driver, subject to availability.</p>
+    <p id="tour-context" hidden>About: <strong></strong></p>
+    <div class="contact-grid">
+      <aside aria-label="Contact directly" data-surface="dark">
+        <Image src={vehicle} alt="Illustration of a white private tour vehicle on a hill road" widths={[480, 768]} sizes="(min-width: 800px) 40vw, 100vw" loading="eager" />
+        <div>
+          <h2>Talk to us directly</h2>
+          <ul class="channels">
+            <li><a class="btn secondary" id="wa" href={whatsapp()}>Enquire on WhatsApp</a></li>
+            <li><a class="btn secondary" href={tel}>Call {phone}</a></li>
+            <li><a class="btn secondary wrap-any" id="mail" href={`mailto:${email}`}>Email {email}</a></li>
+          </ul>
+          <h2>What happens next</h2>
+          <ol>
+            <li>The team reads your dates, group and places.</li>
+            <li>You get a day plan and quote.</li>
+            <li>Adjust it, then confirm.</li>
+          </ol>
+          <p>Offices: New Delhi and Chennai, India.</p>
+        </div>
+      </aside>
+      <section id="custom" aria-labelledby="custom-title">
+        <h2 id="custom-title">Plan a custom tour</h2>
+        <EnquiryForm />
+      </section>
+    </div>
+  </div>
+</Layout>
+<script type="application/json" id="titles" is:inline set:html={JSON.stringify(Object.fromEntries(tours.map((t) => [t.slug, [t.title, t.regions[0], t.days ?? t.advertised ?? '']])))} />
+<script>
+  import { whatsapp, email } from '../../data/site';
+  const titles = JSON.parse(document.getElementById('titles')!.textContent!);
+  const slug = new URLSearchParams(location.search).get('tour') ?? '';
+  // Only known slugs: never echo free text from the URL into a message.
+  if (Object.hasOwn(titles, slug)) {
+    const [title, destination, days] = titles[slug];
+    // The form applies these on pageshow, after this script.
+    Object.assign(document.querySelector<HTMLFormElement>('.enquiry-form')!.dataset, { destination, days });
+    const context = document.getElementById('tour-context')!;
+    context.hidden = false;
+    context.querySelector('strong')!.textContent = title;
+    document.querySelector<HTMLAnchorElement>('#wa')!.href = whatsapp(title);
+    const body = 'Travel dates: \nPeople Count: \nDeparture city: ';
+    document.querySelector<HTMLAnchorElement>('#mail')!.href = `mailto:${email}?subject=${encodeURIComponent('Enquiry: ' + title)}&body=${encodeURIComponent(body)}`;
+  }
+</script>

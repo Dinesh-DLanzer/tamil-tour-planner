@@ -1,0 +1,17 @@
+---
+// Destination pages are now the filtered catalogue; this keeps old links working.
+import { destinations, southIndia, listUrl } from '../../../data/destinations';
+import type { Region } from '../../../data/packages';
+export const getStaticPaths = () => [...destinations, southIndia].map((d) => ({ params: { id: d.id } }));
+const url = listUrl(Astro.params.id as Region);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting to tour packages</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0;url=${url}`} />
+  </head>
+  <body><a href={url}>See these tours</a></body>
+</html>

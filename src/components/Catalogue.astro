@@ -1,0 +1,94 @@
+---
+import Layout from '../components/Layout.astro';
+import TourRow from '../components/TourRow.astro';
+import Enquiry from '../components/Enquiry.astro';
+import Filters from '../components/Filters.astro';
+import { tours } from '../data/packages';
+import PageHero from './PageHero.astro';
+import alleppey from '../../ttp-homepage-hd/photos/alleppey-backwaters.png';
+import { destinations, southIndia } from '../data/destinations';
+import munnar from '../../ttp-homepage-hd/photos/munnar-tea-estate.png';
+const { destination = '' } = Astro.props;
+const banners = [...destinations, { ...southIndia, photo: munnar, alt: 'Illustration of tea estates in the Munnar hills', focus: '50% 50%' }];
+const here = banners.find((d) => d.id === destination);
+// Each destination page ships only its own tours, so the pages do not repeat each other.
+const listed = tours.filter((t) => !destination || t.regions.includes(destination));
+const description = here
+  ? `${here.intro} Ask for a day plan and quote built around your travel dates and group size.`
+  : 'Private tour packages to Delhi, Agra, Jaipur, Himachal, Kashmir, Kerala, South India and Sri Lanka, planned around your dates.';
+---
+<Layout title={`${here ? `${here.name} tours` : 'Tour packages'} | Tamil Tour Planner`} description={description} current="Tour Packages" image={here?.photo ?? alleppey}>
+  <div class="list-hero">
+    <PageHero compact
+      crumbs={here ? [['Home', '/'], ['Tour packages', '/tour-packages/'], [here.name]] : [['Home', '/'], ['Tour packages']]}
+      title={here ? `${here.name} tours` : 'Tour packages'}
+      text={here?.intro ?? 'Private tours in India and Sri Lanka, planned around your dates.'}
+      photo={here?.photo ?? alleppey} alt={here?.alt ?? 'Illustration of a houseboat on the Alleppey backwaters'} focus={here?.focus ?? '50% 60%'} />
+  </div>
+  <div class="shell page catalogue" data-here={destination}>
+    <Filters />
+    <p class="count"><span role="status">{listed.length} tours</span> <a class="text-link" href="/tour-packages/" hidden>Clear filters</a></p>
+    <ul class="tour-list">{listed.map((t) => <TourRow tour={t} level="h2" />)}</ul>
+    <p class="empty" hidden>No tours match these filters. <a class="text-link" href="/tour-packages/">Clear filters</a></p>
+    <nav class="pager" aria-label="Pages" hidden><a class="btn secondary" data-page="-1">Previous</a><span></span><a class="btn secondary" data-page="1">Next</a></nav>
+  </div>
+  <Enquiry />
+</Layout>
+<script>
+  import { matches, rangeDays, validate, rememberSearch, searchUrl } from '../lib/forms';
+  import { tourUrl } from '../data/packages';
+
+  // Static site: filters and paging run in the browser from the GET query.
+  const params = new URLSearchParams(location.search);
+  // Old ?tour= links go to the tour's own page. Only slugs listed here, never free text from the URL.
+  const slug = params.get('tour') ?? '';
+  if (/^[a-z0-9-]+(\.html)?$/.test(slug) && document.querySelector(`.tour a[href="${tourUrl({ slug })}"]`)) location.replace(tourUrl({ slug }));
+  // Keep the address clean: the destination belongs in the path, and empty filters are dropped.
+  const here = document.querySelector<HTMLElement>('.catalogue')!.dataset.here ?? '';
+  const asked = new URLSearchParams(params);
+  if (here && !asked.has('destination')) asked.set('destination', here);
+  const clean = new URL(searchUrl(asked), location.origin);
+  const bare = (path: string) => path.replace(/\/$/, '');
+  if (bare(clean.pathname) !== bare(location.pathname)) location.replace(clean);
+  else if (clean.search !== location.search) history.replaceState(history.state, '', clean);
+
+  const form = document.querySelector<HTMLFormElement>('main .filters')!;
+  for (const el of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]')) {
+    el.value = params.get(el.name) ?? (el.name === 'destination' ? here : '');
+    if (el instanceof HTMLSelectElement && el.selectedIndex < 0) el.value = '';
+  }
+  const value = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim().toLowerCase();
+  const [q, destination, from, to, origin] = ['q', 'destination', 'from', 'to', 'origin'].map(value);
+  // Invalid dates are reported inline and left out of the filtering.
+  const days = validate(form, true).length ? 0 : rangeDays(from, to);
+  rememberSearch(from, to, origin);
+  form.addEventListener('submit', (e) => {
+    const invalid = validate(form, true);
+    e.preventDefault();
+    if (invalid.length) invalid[0].focus();
+    else location.assign(searchUrl(new FormData(form)));
+  });
+  form.addEventListener('change', () => validate(form, true));
+  const items = [...document.querySelectorAll<HTMLElement>('.tour')];
+  const hits = items.filter((i) => matches(
+    { text: i.dataset.q!, regions: i.dataset.destination!, origin: i.dataset.origin ?? '', length: Number(i.dataset.length) || 0 },
+    { q, destination, origin, days }));
+  const size = 12;
+  const pages = Math.max(1, Math.ceil(hits.length / size));
+  const page = Math.min(pages, Math.max(1, Number(params.get('page')) || 1));
+  items.forEach((i) => (i.hidden = true));
+  hits.slice((page - 1) * size, page * size).forEach((i) => (i.hidden = false));
+  document.querySelector('.count [role=status]')!.textContent = `${hits.length} tour${hits.length === 1 ? '' : 's'}`;
+  document.querySelector<HTMLElement>('.count a')!.hidden = !(q || destination || from || to || origin);
+  document.querySelector<HTMLElement>('.empty')!.hidden = hits.length > 0;
+  const pager = document.querySelector<HTMLElement>('.pager')!;
+  pager.hidden = pages < 2;
+  pager.querySelector('span')!.textContent = `Page ${page} of ${pages}`;
+  pager.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => {
+    const to = page + Number(a.dataset.page);
+    a.hidden = to < 1 || to > pages;
+    const next = new URLSearchParams(params);
+    next.set('page', String(to));
+    a.href = `?${next}`;
+  });
+</script>

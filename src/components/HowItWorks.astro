@@ -1,0 +1,19 @@
+---
+import { phone, tel, whatsapp } from '../data/site';
+const steps = [
+  ['Tell us your trip', 'Send your travel dates, people count, departure city and the places you want to see.'],
+  ['Get a plan and quote', 'The team replies with a day plan. Price and inclusions are set out in your quote.'],
+  ['Adjust it', 'Add or skip places, and ask for a vehicle type or driver language, subject to availability.'],
+  ['Confirm and travel', 'Check the pickup point and inclusions before you book.'],
+];
+---
+<section class="steps band" data-surface="dark" aria-labelledby="steps-title">
+  <div class="shell">
+    <div class="section-head"><h2 id="steps-title">How planning works</h2></div>
+    <ol>{steps.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}</ol>
+    <div class="actions">
+      <a class="btn secondary" href={whatsapp()}>WhatsApp the team</a>
+      <a class="text-link" href={tel}>Call {phone}</a>
+    </div>
+  </div>
+</section>

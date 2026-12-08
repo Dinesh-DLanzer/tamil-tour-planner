@@ -1,0 +1,82 @@
+---
+import { whatsapp } from '../data/site';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow-condensed/latin-800.css';
+import '@fontsource/barlow-condensed/latin-900.css';
+import '@fontsource/source-serif-4/latin-400.css';
+import '@fontsource/noto-sans-tamil/tamil-400.css';
+import '@fontsource/noto-sans-tamil/tamil-700.css';
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import grain from '../../ttp-homepage-hd/art/paper-grain.png';
+import emblemPng from '../../ttp-homepage-hd/brand/Tamil-Tour-Planner-Emblem.png';
+import share from '../../ttp-homepage-hd/photos/kerala-hero.png';
+import { phone, email } from '../data/site';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+
+interface Props { title: string; description: string; current?: string; canonical?: string; image?: ImageMetadata; tour?: string }
+const { title, description, current, image = share, tour, canonical = Astro.url.pathname.replace(/\/index(\.html)?$/, '/') } = Astro.props;
+const icon = await getImage({ src: emblemPng, width: 96, format: 'webp' });
+const touch = await getImage({ src: emblemPng, width: 180, format: 'png' });
+const paper = await getImage({ src: grain, width: 627, format: 'webp', quality: 60 });
+const url = new URL(canonical, Astro.site);
+const card = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 75 });
+const cardUrl = new URL(card.src, Astro.site);
+// Only facts the pages themselves state.
+const agency = {
+  '@context': 'https://schema.org', '@type': 'TravelAgency', '@id': new URL('/#agency', Astro.site).href,
+  name: 'Tamil Tour Planner', url: Astro.site!.href, telephone: phone, email,
+  logo: new URL(touch.src, Astro.site).href, image: cardUrl.href,
+  address: ['New Delhi', 'Chennai'].map((addressLocality) => ({ '@type': 'PostalAddress', addressLocality, addressCountry: 'IN' })),
+  areaServed: ['India', 'Sri Lanka'],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Before first paint, or the phone menu shows open and then jumps shut. -->
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tamil Tour Planner" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={cardUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(agency)} />
+    <link rel="icon" type="image/webp" href={icon.src} />
+    <link rel="apple-touch-icon" href={touch.src} />
+  </head>
+  <body style={`--grain:url("${paper.src}")`}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header current={current} />
+    <main id="main"><slot /></main>
+    <Footer />
+    <script>
+      // Fade blocks in as they scroll into view. Only off-screen ones are hidden, so no-JS and first paint are unaffected.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('in');
+          seen.unobserve(e.target);
+        }), { rootMargin: '0px 0px -5% 0px' });
+        document.querySelectorAll('.section-head, .tour, .chennai li, .services figure, .services li, .faq-grid, .enquiry-copy, .palms, .foot > *, .intro, .places li, .hills li, .steps li, .stage, .detail aside').forEach((el) => {
+          if (el.getBoundingClientRect().top < innerHeight) return;
+          el.classList.add('reveal');
+          seen.observe(el);
+        });
+      }
+    </script>
+    <a class="wa-fab" href={whatsapp(tour)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z" /><path d="M9 8.5c0 4 2.5 6.5 6.5 6.5l.8-1.7-2.3-1.1-.9 1c-1.3-.5-2.3-1.5-2.8-2.8l1-.9L10.2 7.2z" /></svg>
+    </a>
+  </body>
+</html>

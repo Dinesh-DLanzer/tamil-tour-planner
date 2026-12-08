@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import { tourUrl, duration, actionLabel, type Tour } from '../data/packages';
+import { photoFor } from '../lib/photos';
+interface Props { tour: Tour; level?: 'h2' | 'h3'; showPickup?: boolean; eager?: boolean }
+const { tour, level: H = 'h3', showPickup = false, eager = false } = Astro.props;
+const photo = photoFor(tour);
+const meta = [duration(tour), tour.route.join(' → ')].filter(Boolean).join(' · ');
+---
+<li class="tour" data-q={`${tour.title} ${tour.route.join(' ')} ${tour.regions.join(' ')}`.toLowerCase()} data-destination={tour.regions.join(' ')} data-length={tour.days ?? tour.advertised} data-origin={tour.origin?.toLowerCase()}>
+  <div>
+    <div class="tour-media"><a href={tourUrl(tour)} tabindex="-1" aria-hidden="true"><Image src={photo.src} alt="" loading={eager ? 'eager' : 'lazy'} widths={[480, 768, 1200]} sizes="(min-width: 600px) 56vw, 100vw" style={`object-position:${photo.focus}`} /></a></div>
+    {photo.credit && <p class="photo-credit">Photo: <a href={photo.credit.source}>{photo.credit.author}</a>, <a href={photo.credit.licenseUrl || photo.credit.source}>{photo.credit.license}</a></p>}
+  </div>
+  <div class="tour-copy">
+    <H class="tour-title"><a href={tourUrl(tour)}>{tour.title}</a></H>
+    <p class="meta">{meta}</p>
+    {showPickup && <p class="meta">Departure city: {tour.origin} · On-tour pickup: {tour.pickup ?? 'confirm with the team'}</p>}
+    <p>{tour.summary}</p>
+    <a class="text-link" href={tourUrl(tour)} aria-label={`${actionLabel(tour)}: ${tour.title}`}>{actionLabel(tour)} <span aria-hidden="true">→</span></a>
+  </div>
+</li>

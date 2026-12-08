@@ -1,0 +1,19 @@
+---
+// Shared by the catalogue (all, destination and trip views) and the About page.
+import { Image } from 'astro:assets';
+const { crumbs, title, accent, text, photo, alt = '', focus = '50% 50%', compact = false } = Astro.props;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map(([name, href]: string[], i: number) => ({ '@type': 'ListItem', position: i + 1, name, ...(href && { item: new URL(href, Astro.site).href }) })),
+};
+---
+<section class:list={['page-hero', { compact }]} data-surface="dark">
+  <div class="page-hero-copy">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>{crumbs.map(([label, href]: string[]) => <li aria-current={href ? undefined : 'page'}>{href ? <a href={href}>{label}</a> : label}</li>)}</ol></nav>
+    <h1>{title}{accent && <> <span>{accent}</span></>}</h1>
+    <p>{text}</p>
+    <slot />
+  </div>
+  <div class="page-hero-media">  <Image src={photo} alt={alt} widths={[480, 768, 1200, 1774]} sizes="(min-width: 900px) 58vw, 100vw" loading="eager" fetchpriority="high" style={`object-position:${focus}`} /></div>
+</section>
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />

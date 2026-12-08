@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import palms from '../../ttp-homepage-hd/art/enquiry-palms.png';
+import { whatsapp } from '../data/site';
+const { tour } = Astro.props;
+---
+<section class="enquiry" aria-labelledby="enquiry-title">
+  <div class="shell">
+    <div class="enquiry-copy" data-surface="dark">
+      <h2 id="enquiry-title">Plan a private tour</h2>
+      <p>Share your travel plans and get a customised itinerary from our team.</p>
+      <a class="btn secondary" href={whatsapp(tour)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z" /><path d="M9 8.5c0 4 2.5 6.500 6.500 6.500l.8-1.700-2.300-1.100-.9 1c-1.300-.5-2.300-1.500-2.800-2.800l1-.9L10.200 7.2z" /></svg>
+        Enquire on WhatsApp <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+  <Image class="palms" src={palms} alt="" widths={[768, 1400, 2172]} sizes="(min-width: 600px) 75vw, 150vw" />
+</section>

@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import PageHero from './PageHero.astro';
+import { duration, type Tour } from '../data/packages';
+import { destinations, southIndia, listUrl } from '../data/destinations';
+import { placesFor } from '../data/places';
+import { photoFor } from '../lib/photos';
+import { whatsapp, tel, phone } from '../data/site';
+const { tour } = Astro.props as { tour: Tour };
+const region = [...destinations, southIndia].find((d) => d.id === tour.regions[0])!;
+const hero = photoFor(tour);
+const places = placesFor(tour);
+// Credit the hero too when it is not one of the place photos below.
+const credited = [...places, ...(hero.credit && !places.some((p) => p.credit.source === hero.credit!.source) ? [{ name: hero.name!, credit: hero.credit }] : [])];
+const facts = [
+  ['Duration', duration(tour)],
+  ['Departure city', tour.origin],
+  ['On-tour pickup', tour.pickup ?? 'Confirm pickup with the team'],
+].filter(([, v]) => v);
+const lists = [['Confirmed inclusions', tour.included], ['Not included', tour.excluded], ['Confirm in your quote', tour.confirm ?? (tour.included ? undefined : ['Vehicle, hotel, meals and entry tickets', 'Day plan and timings'])]] as const;
+---
+<PageHero
+  crumbs={[['Home', '/'], ['Tour packages', '/tour-packages/'], [region.name, listUrl(region.id)], [tour.title]]}
+  title={tour.title} text={tour.summary} photo={hero.src} focus={hero.focus}>
+  <p class="actions">
+    <a class="btn secondary" id="enquire" href={`/contact/?tour=${tour.slug}`}>Send enquiry</a>
+    <a class="text-link" href={whatsapp(tour.title)}>WhatsApp about this tour</a>
+    <a class="text-link" href={tel}>Call {phone}</a>
+  </p>
+</PageHero>
+<div class="shell page tour-info">
+  <section class="facts-band" aria-label="Trip facts">
+    <div>
+      <dl class="facts">
+        {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        <div class="facts-route"><dt>Route</dt><dd><ol class="route">{tour.route.map((s) => <li>{s}</li>)}</ol></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="about section grain" aria-labelledby="about">
+    <div>
+      <div class="section-head"><h2 id="about">About this trip</h2></div>
+      <p>The places on this route. Stops and timings are agreed in your quote.</p>
+      <ul class="places">
+        {places.map((p) => (
+          <li>
+            <div class="place-photo"><Image src={p.photo} alt={p.alt} widths={[480, 768, 1200]} sizes="(min-width: 800px) 58vw, 100vw" /></div>
+            <div><h3>{p.name}</h3><p>{p.description}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="plan section">
+    <div class="detail">
+      <section aria-labelledby="itinerary">
+        <h2 id="itinerary">Itinerary</h2>
+        {tour.itinerary
+          ? <ol class="stages">{tour.itinerary.map((s) => <li class="stage"><h3>{s.title}</h3><ul>{s.items.map((i) => <li>{i}</li>)}</ul></li>)}</ol>
+          : <p>A day-by-day plan is not published for this tour. <a class="text-link" href={`/contact/?tour=${tour.slug}`}>Ask the team for one</a></p>}
+      </section>
+      <aside aria-label="Quote details">
+        {lists.map(([title, items]) => items && <><h2>{title}</h2><ul>{items.map((i) => <li>{i}</li>)}</ul></>)}
+      </aside>
+    </div>
+    <p class="credits">
+      Photos from Wikimedia Commons:
+      {credited.map((p) => <span> {p.name}: <a href={p.credit.source}>{p.credit.author}</a>, <a href={p.credit.licenseUrl || p.credit.source}>{p.credit.license}</a>.</span>)}
+    </p>
+  </div>
+</div>

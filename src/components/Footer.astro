@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import lockup from '../../ttp-homepage-hd/brand/Tamil-Tour-Planner-Lockup.png';
+import { phone, tel, email, whatsapp } from '../data/site';
+---
+<footer data-surface="dark">
+  <div class="shell foot">
+    <div class="foot-brand">
+      <a href="/"><Image src={lockup} alt="Tamil Tour Planner" widths={[320, 640]} sizes="320px" /></a>
+      <p class="small">Offices: New Delhi and Chennai, India</p>
+    </div>
+    <nav aria-label="Explore">
+      <h2>Explore</h2>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/tour-packages/">Tour Packages</a></li>
+        <li><a href="/tours-from-chennai/">Tours from Chennai</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Company">
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/about/">About Us</a></li>
+        <li><a href="/private-cabs-drivers/">Private Cabs &amp; Drivers</a></li>
+        <li><a href="/contact/">Contact &amp; Custom Tours</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>Contact</h2>
+      <ul>
+        <li><a href={tel}>{phone}</a></li>
+        <li><a href={whatsapp()}>WhatsApp</a></li>
+        <li><a class="wrap-any" href={`mailto:${email}`}>{email}</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="shell legal small">© 2026 Tamil Tour Planner</p>
+</footer>

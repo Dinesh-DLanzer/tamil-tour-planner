@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import { destinations, listUrl } from '../data/destinations';
+const { heading = 'India & Sri Lanka Tours' } = Astro.props;
+const initial = 'kerala';
+---
+<section class="hero grain" aria-labelledby="index-title">
+  <div class="hero-list">
+    <h1 id="index-title" class="eyebrow">{heading}</h1>
+    <a class="skip-preview" href="#preview">Skip to destination preview</a>
+    <ul class="rows" aria-label="Choose a destination">
+      {destinations.map((d) => (
+        <li>
+          <button type="button" class={`row row-${d.id}`} data-id={d.id} data-name={d.name} aria-pressed={d.id === initial ? 'true' : 'false'} aria-controls="preview tours">
+            <span class="row-name">{d.name}</span>
+            <span class="row-selected">✓ Selected</span>
+            <Image class="row-art" src={d.art} alt="" widths={[400, 640]} quality={70} sizes="(min-width: 1024px) 28vw, 24vw" loading="lazy" />
+            <span class="row-arrow" aria-hidden="true">→</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <noscript>
+      <ul class="noscript-links">
+        {destinations.map((d) => <li><a href={listUrl(d.id)}>{d.name} tours</a></li>)}
+      </ul>
+    </noscript>
+  </div>
+  <div class="previews" id="preview" tabindex="-1">
+    {destinations.map((d) => (
+      <article class="preview" data-preview={d.id} hidden={d.id !== initial}>
+        <div class="preview-media">
+          <Image
+            src={d.photo} alt={d.alt} widths={[480, 768, 1086]} sizes="(min-width: 1024px) 46vw, 100vw"
+            loading={d.id === initial ? 'eager' : 'lazy'} fetchpriority={d.id === initial ? 'high' : 'auto'}
+            style={`object-position:${d.focus}`}
+          />
+        </div>
+        <div class="caption" data-surface="dark">
+          <h2>{d.name}</h2>
+          <p>{d.summary}</p>
+          <a class="text-link" href={listUrl(d.id)}>Explore {d.short} tours <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    ))}
+  </div>
+  <p class="sr-only" role="status" id="selection-status"></p>
+</section>
+
+<script>
+  const rows = [...document.querySelectorAll<HTMLButtonElement>('.row')];
+  const status = document.getElementById('selection-status')!;
+  const select = (id: string, announce: boolean) => {
+    const row = rows.find((r) => r.dataset.id === id);
+    if (!row) return false;
+    rows.forEach((r) => r.setAttribute('aria-pressed', String(r === row)));
+    document.querySelectorAll<HTMLElement>('[data-preview]').forEach((p) => (p.hidden = p.dataset.preview !== id));
+    document.querySelectorAll<HTMLElement>('[data-tours]').forEach((p) => (p.hidden = p.dataset.tours !== id));
+    if (announce) {
+      const n = document.querySelectorAll(`[data-tours="${id}"] .tour`).length;
+      status.textContent = `${row.dataset.name} selected.${n ? ` ${n} tour${n > 1 ? 's' : ''} shown.` : ''}`;
+    }
+    return true;
+  };
+  // The address stays "/": an incoming ?destination= link is applied then removed, and history.state restores it on reload or Back.
+  const remember = (id: string) => history.replaceState({ ...history.state, destination: id }, '', location.pathname);
+  const asked = new URLSearchParams(location.search).get('destination');
+  if (select(asked ?? history.state?.destination ?? '', false) && asked) remember(asked);
+  else if (asked !== null) history.replaceState(history.state, '', location.pathname);
+  // Phones show the preview under the selected row. Moved in the DOM so reading and tab order match.
+  const phone = matchMedia('(max-width: 599px)');
+  const previews = document.getElementById('preview')!;
+  const place = () => {
+    const li = phone.matches ? rows.find((r) => r.getAttribute('aria-pressed') === 'true')!.closest('li')! : null;
+    // Re-inserting an element restarts its transitions, so move only when the spot changes.
+    if (li) { if (previews.parentElement !== li) li.append(previews); }
+    else if (previews.nextElementSibling !== status) status.before(previews);
+  };
+  place();
+  phone.addEventListener('change', place);
+  // Animate only user changes, never the first paint.
+  const animate = () => [document.querySelector('.hero'), document.getElementById('tours')].forEach((el) => el?.classList.add('animate'));
+  // Start the hidden photo download on hover or focus so the crossfade has something to show.
+  rows.forEach((row) => ['pointerenter', 'focus'].forEach((type) => row.addEventListener(type, () => {
+    document.querySelector<HTMLImageElement>(`[data-preview="${row.dataset.id}"] img`)!.loading = 'eager';
+  }, { once: true })));
+  rows.forEach((row) =>
+    row.addEventListener('click', () => {
+      animate();
+      const top = row.getBoundingClientRect().top;
+      select(row.dataset.id!, true);
+      place();
+      // Keep the tapped row under the finger when the panel above it moves away.
+      scrollBy({ top: row.getBoundingClientRect().top - top, behavior: 'instant' });
+      remember(row.dataset.id!);
+    }),
+  );
+</script>

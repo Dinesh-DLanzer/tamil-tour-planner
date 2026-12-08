@@ -1,0 +1,8 @@
+---
+// `foo.html` slugs build to /foo.html.
+import TourPage from '../components/TourPage.astro';
+import { tours } from '../data/packages';
+export const getStaticPaths = () =>
+  tours.filter((t) => t.slug.endsWith('.html')).map((tour) => ({ params: { html: tour.slug.replace(/\.html$/, '') }, props: { tour } }));
+---
+<TourPage tour={Astro.props.tour} />

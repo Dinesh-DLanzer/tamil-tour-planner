@@ -1,0 +1,17 @@
+---
+import TourRow from './TourRow.astro';
+import { destinations, listUrl } from '../data/destinations';
+import { bySlug } from '../data/packages';
+---
+<div id="tours">
+  {destinations.map((d) => (
+    <section class="featured section grain" data-tours={d.id} hidden={d.id !== 'kerala'} aria-labelledby={`tours-${d.id}`}>
+      <div class="shell">
+        <div class="section-head"><h2 id={`tours-${d.id}`}>Explore {d.short} tours</h2></div>
+        <p>{d.intro}</p>
+        <ul class="tour-list">{d.featured.map((s) => <TourRow tour={bySlug(s)} />)}</ul>
+        <p class="more"><a class="text-link" href={listUrl(d.id)}>All {d.short} tours</a> <a class="text-link" href="/tour-packages/">Full tour catalogue</a></p>
+      </div>
+    </section>
+  ))}
+</div>

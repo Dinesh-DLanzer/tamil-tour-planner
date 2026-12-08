@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import Filters from './Filters.astro';
+import lockup from '../../ttp-homepage-hd/brand/Tamil-Tour-Planner-Lockup.png';
+import { tours, tourUrl, duration } from '../data/packages';
+import { destinations, southIndia, listUrl } from '../data/destinations';
+const { current } = Astro.props;
+const nav = [
+  ['Home', '/'],
+  ['Tour Packages', '/tour-packages/'],
+  ['About', '/about/'],
+  ['Contact & Custom Tours', '/contact/'],
+];
+const index = [
+  ...[...destinations, southIndia].map((d) => ({ t: d.name, u: listUrl(d.id), m: 'Destination', k: `${d.name} ${d.id}`, r: d.id, o: '', n: 0 })),
+  ...tours.map((t) => ({ t: t.title, u: tourUrl(t), m: [t.route.join(' · '), duration(t)].filter(Boolean).join(' — '), k: `${t.title} ${t.route.join(' ')} ${t.regions.join(' ')}`, r: t.regions.join(' '), o: t.origin?.toLowerCase() ?? '', n: t.days ?? t.advertised ?? 0 })),
+];
+---
+<header class="masthead" data-surface="dark">
+  <a class="brand" href="/">
+    <Image src={lockup} alt="Tamil Tour Planner" widths={[380, 760]} sizes="(max-width: 599px) 190px, 380px" loading="eager" />
+  </a>
+  <nav id="nav" aria-label="Primary">
+    <ul>
+      {nav.map(([label, href]) => (
+        <li><a href={href} aria-current={current === label ? 'page' : undefined}>{label}</a></li>
+      ))}
+    </ul>
+  </nav>
+  <a class="icon-btn search-open" href="/tour-packages/" aria-label="Search tour packages">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m15.5 15.5 6 6" /></svg>
+  </a>
+  <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+</header>
+
+<dialog class="search" aria-labelledby="search-title">
+  <div class="search-head">
+    <h2 id="search-title">Search tour packages</h2>
+    <button type="button" class="btn secondary" data-close>Close</button>
+  </div>
+  <Filters />
+  <p class="small" role="status">Type or choose a filter to see results.</p>
+  <ul class="results"></ul>
+</dialog>
+<script type="application/json" id="search-index" is:inline set:html={JSON.stringify(index)} />
+
+<script>
+  import { matches, rangeDays, validate, rememberSearch, searchUrl } from '../lib/forms';
+
+  const header = document.querySelector<HTMLElement>('.masthead')!;
+  const menu = header.querySelector<HTMLButtonElement>('.menu-btn')!;
+  const setMenu = (open: boolean) => {
+    header.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    menu.textContent = open ? 'Close' : 'Menu';
+  };
+  menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  header.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  header.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('open')) { setMenu(false); menu.focus(); }
+  });
+
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.search:not(.enquiry-dialog)')!;
+  const trigger = header.querySelector<HTMLAnchorElement>('.search-open')!;
+  const form = dialog.querySelector<HTMLFormElement>('.filters')!;
+  const input = form.querySelector('input')!;
+  const status = dialog.querySelector('[role=status]')!;
+  const list = dialog.querySelector('.results')!;
+  const index: { t: string; u: string; m: string; k: string; r: string; o: string; n: number }[] = JSON.parse(document.getElementById('search-index')!.textContent!);
+
+  trigger.setAttribute('role', 'button');
+  trigger.addEventListener('click', (e) => { e.preventDefault(); setMenu(false); dialog.showModal(); input.focus(); });
+  trigger.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); trigger.click(); } });
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => trigger.focus());
+  const update = () => {
+    validate(form, true);
+    const value = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+    const c = { q: value('q').length < 2 ? '' : value('q'), destination: value('destination'), origin: value('origin'), days: rangeDays(value('from'), value('to')) };
+    rememberSearch(value('from'), value('to'), value('origin'));
+    const active = !!(c.q || c.destination || c.origin || c.days);
+    const hits = active ? index.filter((r) => matches({ text: r.k, regions: r.r, origin: r.o, length: r.n }, c)) : [];
+    status.textContent = !active ? 'Type or choose a filter to see results.' : hits.length ? `${hits.length} result${hits.length > 1 ? 's' : ''}` : 'No tours match these filters.';
+    list.replaceChildren(...hits.map((r) => {
+      const li = document.createElement('li');
+      const a = Object.assign(document.createElement('a'), { href: r.u });
+      a.append(Object.assign(document.createElement('strong'), { textContent: r.t }), Object.assign(document.createElement('span'), { textContent: r.m }));
+      li.append(a);
+      return li;
+    }));
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => {
+    const invalid = validate(form, true);
+    e.preventDefault();
+    if (invalid.length) invalid[0].focus();
+    else location.assign(searchUrl(new FormData(form)));
+  });
+</script>

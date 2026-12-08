@@ -1,0 +1,10 @@
+---
+import TourPage from '../../components/TourPage.astro';
+import { tours, aliases, bySlug } from '../../data/packages';
+export const getStaticPaths = () => [
+  ...tours.filter((t) => !t.slug.endsWith('.html')).map((tour) => ({ params: { slug: tour.slug }, props: { tour } })),
+  // An alias of a `.html` slug is already that file's extensionless address.
+  ...Object.entries(aliases).filter(([slug, target]) => target !== `${slug}.html`).map(([slug, target]) => ({ params: { slug }, props: { tour: { ...bySlug(target), canonical: target } } })),
+];
+---
+<TourPage tour={Astro.props.tour.canonical ? bySlug(Astro.props.tour.canonical) : Astro.props.tour} />

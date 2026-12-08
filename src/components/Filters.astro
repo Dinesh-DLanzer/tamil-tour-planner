@@ -1,0 +1,12 @@
+---
+import { destinations, southIndia } from '../data/destinations';
+import { cities } from '../data/site';
+---
+<form class="filters" action="/tour-packages/" method="get" role="search" novalidate>
+  <label>Search<input type="search" name="q" maxlength="100" autocomplete="off" /></label>
+  <label>Destination<select name="destination"><option value="">Any</option>{[...destinations, southIndia].map((d) => <option value={d.id}>{d.name}</option>)}</select></label>
+  <label>Travel from<input type="date" name="from" /></label>
+  <label>Travel to<input type="date" name="to" /></label>
+  <label>Departure city<select name="origin"><option value="">Any</option>{cities.map((c) => <option value={c.toLowerCase()}>{c}</option>)}</select></label>
+  <button class="btn">Apply filters</button>
+</form>
