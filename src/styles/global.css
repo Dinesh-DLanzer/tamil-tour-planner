@@ -476,3 +476,6 @@ select, .enquiry-form select { appearance:none; padding-right:40px; text-overflo
 .chennai:not([aria-labelledby]) ul { margin-top:0; }
 /* Hold the form's space until its script shows it, so the contact page does not jump. */
 .js main .enquiry-form[hidden] { display:grid !important; visibility:hidden; }
+.prose { max-width:calc(72ch + var(--inset) * 2); }
+.prose h2 { font-size:1.75rem; margin-top:32px; }
+.legal a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; margin-left:16px; color:inherit; }

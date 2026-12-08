@@ -18,6 +18,7 @@ node tests/shots.mjs   # stitched captures at 1440 / 768 / 390 / 320
 - `/` (`?destination=<id>` preselects, then the address returns to `/`); `/destinations/` redirects to `/`
 - `/tour-packages/{golden-triangle,himachal,kashmir,kerala,sri-lanka,south-india}/` (destination banner; old `/destinations/<id>/` addresses redirect here). Empty filters are left out of the address
 - `/tour-packages/` (`q`, `destination`, `from`, `to`, `origin`, `page`). Dates hide only tours known to be longer than the trip; there are no departure schedules
+- `/privacy/`, `/terms/` (drafted copy)
 - `/tours-from-chennai/`, `/private-cabs-drivers/`, `/contact/` (`?tour=<slug>`, `#custom`)
 - 29 tours; two alias slugs serve the same page with a canonical. `/sitemap.xml`, `/llms.txt` and `/robots.txt` are published
 - Redirects: `public/_redirects` (301, Netlify-style hosts; port it for other hosts) and Astro meta-refresh fallbacks

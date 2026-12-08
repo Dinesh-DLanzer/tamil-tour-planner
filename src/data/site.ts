@@ -12,3 +12,9 @@ export const whatsapp = (tour?: string) =>
 
 // One list for the departure-city filter and the pickup-city field.
 export const cities = ['Chennai', 'Delhi'];
+
+export const languages = 'Tamil, Malayalam, Telugu, Kannada or English';
+export const socials = [
+  ['Instagram', 'https://www.instagram.com/tamil_tour_planner/'],
+  ['Facebook', 'https://www.facebook.com/profile.php?id=61596654985256'],
+];

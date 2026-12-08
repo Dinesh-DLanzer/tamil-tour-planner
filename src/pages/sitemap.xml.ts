@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { tours, tourUrl } from '../data/packages';
 import { destinations, southIndia, listUrl } from '../data/destinations';
 
-const paths = ['/', '/about/', '/contact/', '/private-cabs-drivers/', '/tours-from-chennai/', '/tour-packages/',
+const paths = ['/', '/about/', '/contact/', '/private-cabs-drivers/', '/tours-from-chennai/', '/tour-packages/', '/privacy/', '/terms/',
   ...[...destinations, southIndia].map((d) => listUrl(d.id)), ...tours.map(tourUrl)];
 
 export const GET: APIRoute = ({ site }) => new Response(

@@ -11,7 +11,7 @@ import { getImage } from 'astro:assets';
 import grain from '../../ttp-homepage-hd/art/paper-grain.png';
 import emblemPng from '../../ttp-homepage-hd/brand/Tamil-Tour-Planner-Emblem.png';
 import share from '../../ttp-homepage-hd/photos/kerala-hero.png';
-import { phone, email } from '../data/site';
+import { phone, email, socials } from '../data/site';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
 
@@ -30,6 +30,7 @@ const agency = {
   logo: new URL(touch.src, Astro.site).href, image: cardUrl.href,
   address: ['New Delhi', 'Chennai'].map((addressLocality) => ({ '@type': 'PostalAddress', addressLocality, addressCountry: 'IN' })),
   areaServed: ['India', 'Sri Lanka'],
+  sameAs: socials.map(([, href]) => href),
 };
 ---
 <!doctype html>

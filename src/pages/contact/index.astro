@@ -2,14 +2,14 @@
 import Layout from '../../components/Layout.astro';
 import { Image } from 'astro:assets';
 import vehicle from '../../../ttp-homepage-hd/photos/private-tour-vehicle.png';
-import { phone, tel, email, whatsapp } from '../../data/site';
+import { phone, tel, email, whatsapp, languages } from '../../data/site';
 import { tours } from '../../data/packages';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 ---
 <Layout title="Contact and custom tours | Tamil Tour Planner" description="Send a tour enquiry to Tamil Tour Planner by WhatsApp, phone or email. Share your dates, group and places to get a day plan and quote." current="Contact & Custom Tours">
   <div class="shell page">
     <h1>Send an enquiry</h1>
-    <p>Tell us what you have in mind and the team will prepare a quote. Include the places you want to see, your travel dates, the number of people and your departure city. You can also ask for a Tamil or English speaking driver, subject to availability.</p>
+    <p>Tell us what you have in mind and the team will prepare a quote. Include the places you want to see, your travel dates, the number of people and your departure city. You can also ask for a {languages} speaking driver, subject to availability.</p>
     <p id="tour-context" hidden>About: <strong></strong></p>
     <div class="contact-grid">
       <aside aria-label="Contact directly" data-surface="dark">

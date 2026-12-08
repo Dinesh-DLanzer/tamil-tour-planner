@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import lockup from '../../ttp-homepage-hd/brand/Tamil-Tour-Planner-Lockup.png';
-import { phone, tel, email, whatsapp } from '../data/site';
+import { phone, tel, email, whatsapp, socials } from '../data/site';
 ---
 <footer data-surface="dark">
   <div class="shell foot">
@@ -32,8 +32,9 @@ import { phone, tel, email, whatsapp } from '../data/site';
         <li><a href={tel}>{phone}</a></li>
         <li><a href={whatsapp()}>WhatsApp</a></li>
         <li><a class="wrap-any" href={`mailto:${email}`}>{email}</a></li>
+        {socials.map(([name, href]) => <li><a href={href} target="_blank" rel="noopener">{name}</a></li>)}
       </ul>
     </div>
   </div>
-  <p class="shell legal small">© 2026 Tamil Tour Planner</p>
+  <p class="shell legal small">© 2026 Tamil Tour Planner <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></p>
 </footer>

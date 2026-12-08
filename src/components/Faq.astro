@@ -1,8 +1,9 @@
 ---
+import { languages } from '../data/site';
 const items = [
   ['Can I customize a Kerala tour package?', 'Yes. Tell the team your dates, people count and the places you want. The plan and inclusions are confirmed in your quote.'],
   ['Do you provide pick-up from Chennai?', 'Chennai is the departure city for several tours, but the on-tour pickup is often at the destination, for example Delhi or Chandigarh. Check the pickup shown on the tour page and confirm it in your quote.'],
-  ['Can I request a Tamil speaking driver?', 'Yes, you can request a driver language. It is subject to availability and confirmed before booking.'],
+  ['Can I request a Tamil speaking driver?', `Yes. You can ask for a ${languages} speaking driver. It is subject to availability and confirmed before booking.`],
 ];
 const { schema = false } = Astro.props;
 const data = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) };

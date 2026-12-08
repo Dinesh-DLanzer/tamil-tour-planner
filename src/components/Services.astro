@@ -1,4 +1,5 @@
 ---
+import { languages } from '../data/site';
 import { Image } from 'astro:assets';
 import vehicle from '../../ttp-homepage-hd/photos/private-tour-vehicle.png';
 import car from '../../ttp-homepage-hd/icons/private-vehicles.svg?url';
@@ -8,7 +9,7 @@ const { heading = true, link = true } = Astro.props;
 const rows = [
   { icon: car, title: 'Private vehicles', text: 'Sedan, SUV and tempo traveller options. Class and capacity are confirmed in your quote.' },
   { icon: sight, title: 'Custom sightseeing', text: 'Add or skip places. Discuss stops and timing with the team.' },
-  { icon: lang, title: 'Driver-language requests', text: 'Ask for a Tamil or English speaking driver. Subject to availability.' },
+  { icon: lang, title: 'Driver-language requests', text: `Ask for a ${languages} speaking driver. Subject to availability.` },
 ];
 ---
 <section class="services section grain" aria-label="Travel your way">

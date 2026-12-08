@@ -1,0 +1,26 @@
+---
+import Layout from '../../components/Layout.astro';
+import { phone, tel, email } from '../../data/site';
+// Drafted from what this site actually does; the client should have it checked before launch.
+---
+<Layout title="Privacy policy | Tamil Tour Planner" description="How Tamil Tour Planner handles the details you share in a tour enquiry, what stays on your device and which other services are involved.">
+  <div class="shell page prose">
+    <h1>Privacy policy</h1>
+    <p class="small">Last updated: 8 December 2026</p>
+    <h2>What you give us</h2>
+    <p>When you send an enquiry you choose what to share: your name, phone number or email address, travel dates, number of people, departure city, driver language and trip details.</p>
+    <h2>How it reaches us</h2>
+    <p>This website has no enquiry database. The form prepares a message in WhatsApp or your email app, and nothing is sent until you press send there. WhatsApp and your email provider handle that message under their own privacy policies.</p>
+    <h2>What stays on your device</h2>
+    <p>So you do not lose your typing, an unsent enquiry is saved in your browser, including your name and contact details. It is removed when you submit the form. On a shared device, clear your browser’s site data to remove it sooner.</p>
+    <p>This website does not set advertising or analytics cookies.</p>
+    <h2>How we use your details</h2>
+    <p>We use what you send to answer your enquiry, prepare a quote and arrange the trip you book. To arrange it, details may be passed to the drivers, hotels and other providers involved.</p>
+    <h2>Other services</h2>
+    <p>The site is hosted by Cloudflare, which processes technical data such as your IP address to deliver pages. Links to WhatsApp, Instagram, Facebook and photo sources take you to those services.</p>
+    <h2>Your choices</h2>
+    <p>You can ask us what details we hold about you, and ask us to correct or delete them.</p>
+    <h2>Contact us</h2>
+    <p><a class="text-link" href={tel}>{phone}</a> · <a class="text-link wrap-any" href={`mailto:${email}`}>{email}</a><br />Offices: New Delhi and Chennai, India.</p>
+  </div>
+</Layout>

@@ -95,6 +95,7 @@ assert.ok(!page.url().includes('from='));
 await page.goto(base + '/tour-packages/?from=bogus');
 assert.equal(await page.locator('.tour:visible').count(), 12);
 await page.click('.pager a[data-page="1"]');
+await page.waitForURL(/page=2/); // a real host answers slower than localhost
 assert.match(await page.locator('.pager span').textContent(), /Page 2/);
 ok('search dialog, submit to catalogue, filters, date range validation, paging');
 
@@ -377,7 +378,7 @@ assert.deepEqual(small, []);
 ok('touch targets ≥44px');
 
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8').match(/(?<=<loc>)[^<]+/g);
-assert.equal(sitemap.length, 41);
+assert.equal(sitemap.length, 43);
 for (const loc of sitemap) {
   const path = new URL(loc).pathname;
   const html = readFileSync(`dist${path.endsWith('/') ? `${path}index.html` : `${path}.html`}`, 'utf8');
