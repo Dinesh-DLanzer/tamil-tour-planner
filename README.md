@@ -24,8 +24,8 @@ node tests/shots.mjs   # stitched captures at 1440 / 768 / 390 / 320
 
 Content lives in `src/data/`. Assets are imported from `ttp-homepage-hd/` (originals untouched, WebP generated at build).
 
-## Deploy (Cloudflare Pages)
-Build command `npm run build`, output directory `dist`. Node version comes from `.node-version`.
+## Deploy (Cloudflare Workers, Git connected)
+Build command `npm run build`, deploy command `npx wrangler deploy` (settings in `wrangler.jsonc`). Node version comes from `.node-version`.
 
 ## Credits
 Place photos are from Wikimedia Commons, credited per photo in `src/data/photo-credits.json` and on each tour page. Brand artwork belongs to Tamil Tour Planner and is not licensed for reuse.

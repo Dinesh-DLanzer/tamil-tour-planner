@@ -1,0 +1,6 @@
+// Cloudflare Workers static hosting: serves the built files, no server code.
+{
+  "name": "tamil-tour-planner",
+  "compatibility_date": "2026-06-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}
