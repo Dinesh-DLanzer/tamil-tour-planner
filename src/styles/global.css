@@ -479,3 +479,5 @@ select, .enquiry-form select { appearance:none; padding-right:40px; text-overflo
 .prose { max-width:calc(72ch + var(--inset) * 2); }
 .prose h2 { font-size:1.75rem; margin-top:32px; }
 .legal a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; margin-left:16px; color:inherit; }
+.legal { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; column-gap:24px; }
+.legal .credit a { margin-left:4px; }
